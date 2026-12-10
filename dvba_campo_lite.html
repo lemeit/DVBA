@@ -404,15 +404,24 @@ let _user = null;
 // v9.95.30 · Chequeo real de internet (no confiar en navigator.onLine).
 // En campo puede haber WiFi/4G "conectado" sin internet real — en ese caso
 // navigator.onLine devuelve true y las llamadas a Supabase cuelgan 30-60s.
-// Hacemos un HEAD liviano con timeout de 2s al propio dominio para saber.
+// IMPORTANTE: pegamos a Supabase (no al propio dominio) porque el SW
+// cachea los recursos locales y los sirve aunque no haya internet real —
+// un ping a manifest.json o al propio origin siempre devolvería true.
+// Supabase está explícitamente excluido del SW (ver sw.js) así que la
+// request pasa directo a la red y falla rápido si no hay conectividad.
 async function pingOnline(timeoutMs){
   if (!navigator.onLine) return false;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs || 2000);
-    const r = await fetch('manifest.json?' + Date.now(), { method:'HEAD', cache:'no-store', signal: ctrl.signal });
+    const r = await fetch(SUPA_URL + '/rest/v1/', {
+      method:'HEAD',
+      headers:{ 'apikey': SUPA_KEY },
+      cache:'no-store',
+      signal: ctrl.signal
+    });
     clearTimeout(t);
-    return r.ok;
+    return r.status < 500;
   } catch(e){ return false; }
 }
 
