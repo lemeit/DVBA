@@ -391,7 +391,7 @@ footer .fb .cnt{background:var(--ro);color:#fff;font-size:9px;padding:1px 6px;bo
 // Comparte auth, storage y BD con dvba_campo.html.
 // ═══════════════════════════════════════════════════════════════════
 
-const APP_VER = 'v9.95.29';
+const APP_VER = 'v9.95.30';
 window.APP_VER = APP_VER;
 const SUPA_URL = 'https://txjlfpffyzuhdqtfhlmc.supabase.co';
 const SUPA_KEY = 'sb_publishable_yplmX1jZhT9XAHCkv-CYmA_1fuaLulg';
@@ -400,6 +400,40 @@ const PENDIENTES_KEY = 'dvba_campo_lite_pendientes';
 
 let _supa = null;
 let _user = null;
+
+// v9.95.30 · Chequeo real de internet (no confiar en navigator.onLine).
+// En campo puede haber WiFi/4G "conectado" sin internet real — en ese caso
+// navigator.onLine devuelve true y las llamadas a Supabase cuelgan 30-60s.
+// Hacemos un HEAD liviano con timeout de 2s al propio dominio para saber.
+async function pingOnline(timeoutMs){
+  if (!navigator.onLine) return false;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs || 2000);
+    const r = await fetch('manifest.json?' + Date.now(), { method:'HEAD', cache:'no-store', signal: ctrl.signal });
+    clearTimeout(t);
+    return r.ok;
+  } catch(e){ return false; }
+}
+
+// v9.95.30 · Indicador visual de modo offline
+let _modoOffline = false;
+function _crearIndicadorOffline(){
+  if (document.getElementById('netIndicator')) return;
+  const el = document.createElement('div');
+  el.id = 'netIndicator';
+  el.style.cssText = 'position:fixed;top:8px;right:8px;z-index:9999;padding:4px 10px;border-radius:12px;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.3px;background:#f59e0b;color:#1a1a1a;box-shadow:0 2px 6px rgba(0,0,0,.3);display:none;pointer-events:none';
+  el.textContent = '⚠ SIN INTERNET · modo offline';
+  document.body.appendChild(el);
+}
+function _actualizarIndicadorOffline(offline){
+  _modoOffline = offline;
+  const el = document.getElementById('netIndicator');
+  if (!el) return;
+  el.style.display = offline ? 'block' : 'none';
+}
+window.addEventListener('online',  () => pingOnline().then(ok => _actualizarIndicadorOffline(!ok)));
+window.addEventListener('offline', () => _actualizarIndicadorOffline(true));
 
 // v8.53 · Actualiza el sub del header con Rol+Zona real del user
 // (antes decía hardcoded "Zona VI Saladillo"). Cualquier zona.
@@ -1270,16 +1304,34 @@ async function inicializar(){
       } catch(e){ _user = { email: '(usuario)' }; }
     }
     console.log('[auth] sesión local:', _user && _user.email);
-    // Paso 2 · si hay red, refrescar/validar en segundo plano sin bloquear la UI
-    if (navigator.onLine){
+    // v9.95.30 · Paso 2 · refrescar/validar en BACKGROUND sin bloquear la UI.
+    // Antes: if(navigator.onLine){ await ... await ... } → cuando el browser
+    // creía estar online pero no había internet real, los await encadenados
+    // colgaban la app 30-60s hasta timeout de TCP. Ahora chequeamos internet
+    // real con pingOnline (HEAD de 2s), y disparamos la validación como IIFE
+    // SIN await desde inicializar — la app arranca ya y la validación corre
+    // detrás sin bloquear nada.
+    (async () => {
+      const hayRed = await pingOnline(2000);
+      _actualizarIndicadorOffline(!hayRed);
+      if (!hayRed){ console.log('[auth] sin internet real — modo offline'); return; }
       try {
-        await DVBA_CAMPO_AMBIENTE.preparar();
-        await _supa.auth.setSession({ access_token: sesionLocal.access_token, refresh_token: sesionLocal.refresh_token });
-        const { data:{ user }, error } = await _supa.auth.getUser();
+        // Timeout defensivo por si alguna de las llamadas se cuelga igual
+        const conTimeout = (p, ms) => Promise.race([
+          p,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
+        ]);
+        await conTimeout(DVBA_CAMPO_AMBIENTE.preparar(), 5000);
+        await conTimeout(_supa.auth.setSession({ access_token: sesionLocal.access_token, refresh_token: sesionLocal.refresh_token }), 3000);
+        const { data:{ user }, error } = await conTimeout(_supa.auth.getUser(), 5000);
         if (!error && user){ _user = user; console.log('[auth] sesión validada online:', user.email); }
-      try { if (typeof DVBA_PERFIL !== 'undefined') await DVBA_PERFIL.cargar(_supa); } catch(e){ console.warn('[auth perfil]', e); }
-      } catch(e){ console.warn('[auth online refresh]', e); }
-    }
+        try { if (typeof DVBA_PERFIL !== 'undefined') await conTimeout(DVBA_PERFIL.cargar(_supa), 5000); }
+        catch(e){ console.warn('[auth perfil]', e.message); }
+      } catch(e){
+        console.warn('[auth online refresh]', e.message);
+        _actualizarIndicadorOffline(true);
+      }
+    })();
     // v8.53 · Actualizar sub del header con Rol+Zona real del user
     lActualizarSubHeader();
     // v9.95.17 · Guard de rol: si el user no puede cargar, mostrar aviso y bloquear el botón
@@ -1298,6 +1350,7 @@ async function inicializar(){
         'Conectate a WiFi o datos móviles, y probá de nuevo. Después vas a poder usarla sin conexión.');
     }
   }
+  _crearIndicadorOffline();
   iniciarGPS();
   iniciarCaptura();
   actualizarPendientes();
