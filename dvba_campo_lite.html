@@ -391,7 +391,7 @@ footer .fb .cnt{background:var(--ro);color:#fff;font-size:9px;padding:1px 6px;bo
 // Comparte auth, storage y BD con dvba_campo.html.
 // ═══════════════════════════════════════════════════════════════════
 
-const APP_VER = 'v9.95.32';
+const APP_VER = 'v9.95.33';
 window.APP_VER = APP_VER;
 const SUPA_URL = 'https://txjlfpffyzuhdqtfhlmc.supabase.co';
 const SUPA_KEY = 'sb_publishable_yplmX1jZhT9XAHCkv-CYmA_1fuaLulg';
@@ -431,7 +431,7 @@ function _crearIndicadorOffline(){
   if (document.getElementById('netIndicator')) return;
   const el = document.createElement('div');
   el.id = 'netIndicator';
-  // v9.95.32 · Posicionado abajo-derecha, por encima del footer, chico y
+  // v9.95.33 · Posicionado abajo-derecha, por encima del footer, chico y
   // semitransparente. Antes estaba arriba-derecha y tapaba el header de la app.
   el.style.cssText = 'position:fixed;bottom:90px;right:10px;z-index:9999;padding:3px 9px;border-radius:10px;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.2px;background:rgba(245,158,11,.92);color:#1a1a1a;box-shadow:0 2px 5px rgba(0,0,0,.25);display:none;pointer-events:none;max-width:60vw;text-align:center';
   el.textContent = '⚠ SIN INTERNET · offline';
@@ -1323,7 +1323,16 @@ async function inicializar(){
     // SIN await desde inicializar — la app arranca ya y la validación corre
     // detrás sin bloquear nada.
     (async () => {
-      const hayRed = await pingOnline(2000);
+      // v9.95.33 · Al arrancar la app el stack de red del browser todavía
+      // puede estar inicializándose — damos un segundo de gracia y ampliamos
+      // el timeout del ping a 4s. Si el primero falla, reintentamos una vez.
+      // Solo después de 2 fallos declaramos "modo offline".
+      await new Promise(r => setTimeout(r, 1000));
+      let hayRed = await pingOnline(4000);
+      if (!hayRed){
+        await new Promise(r => setTimeout(r, 2000));
+        hayRed = await pingOnline(4000);
+      }
       _actualizarIndicadorOffline(!hayRed);
       if (!hayRed){ console.log('[auth] sin internet real — modo offline'); return; }
       try {
