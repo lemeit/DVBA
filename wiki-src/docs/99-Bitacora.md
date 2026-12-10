@@ -4,9 +4,9 @@
 
 DVBA · Departamento Zona VI Saladillo
 
-Última actualización: 20 de octubre de 2026
+Última actualización: 10 de diciembre de 2026
 
-Versión bitácora: v5.13 — móvil v9.95.29 · portal/partes/admin v8.87a · reportes/planificación v8.86s
+Versión bitácora: v5.14 — móvil v9.95.31 · portal/partes/admin v8.87a · reportes/planificación v8.86s
 
 Responsable: Ing. Luciano Lamaita
 
@@ -856,7 +856,7 @@ No se aplicó la candidata integral de permisos. El piloto fue manual y el cierr
 
 | Artefacto | Versión | Archivo(s) | Bumpear con |
 |---|---|---|---|
-| **📱 App Campo (PWA unificada)** | v9.95.29 | `app.html` (router) + `dvba_campo_lite.html` (Modo Básico) + `dvba_campo.html` (Modo Avanzado) + `sw.js` | Manual: `APP_VER` en HTMLs + `CACHE_NAME` en `sw.js` |
+| **📱 App Campo (PWA unificada)** | v9.95.31 | `app.html` (router) + `dvba_campo_lite.html` (Modo Básico) + `dvba_campo.html` (Modo Avanzado) + `sw.js` | Manual: `APP_VER` en HTMLs + `CACHE_NAME` en `sw.js` |
 | **🖥 Portal, partes y administración** | v8.87a | `index.html`, `partes_diarios.html`, `admin_usuarios.html` | `APP_VERSION` y spans del artefacto modificado |
 | **📊 Reportes y planificación** | v8.86s | `reportes.html`, `plan_operativo.html` | Versionado propio; sin cambios en esta revisión |
 | **🎨 Módulo sello v4** | unificado | `datos/sello_v4.js` + `datos/exif_writer.js` + `datos/piexif.min.js` | Auto: cualquier fix impacta portal + partes + móvil sin re-bumpear |
@@ -1866,6 +1866,22 @@ Backfill aplicado: 82 registros con foto → estado `aprobado` + sello v2 (hist�
 - Bundles JS por ruta, panel de progresivas, modo accesible, etc.
 
 ## 🔧 Changelog · Service Worker
+
+### v9.95.30 – v9.95.31 · 9–10 diciembre 2026 · Arranque 100 % offline
+
+**Problema reportado por el usuario:** la app móvil "sigue fallando si no tengo internet, es como que la primera vez tiene que estar conectada". En la práctica, al abrir la PWA sin internet real (WiFi o 4G conectado pero sin paquetes), la pantalla quedaba en blanco esperando 30–60 s hasta que el navegador tiraba el timeout TCP.
+
+**Causa raíz:** el arranque llamaba a `DVBA_CAMPO_AMBIENTE.preparar()`, `_supa.auth.setSession()`, `_supa.auth.getUser()` y `DVBA_PERFIL.cargar()` con `await` encadenados dentro de un `if (navigator.onLine){ ... }`. La bandera `navigator.onLine` solo mira si la interfaz de red está activa — devuelve `true` incluso cuando no hay internet real — así que la app entraba al bloque y los awaits colgaban la UI hasta el timeout de TCP.
+
+**Fix v9.95.30:**
+
+- Reemplazado `navigator.onLine` por `pingOnline()` / `estaOnline()`: HEAD de 2 s con `AbortController` y timeout duro. Si no hay respuesta en 2 s, es offline.
+- La validación online de sesión/perfil/ambiente ahora corre en IIFE sin `await` desde el flujo principal → la app arranca ya desde caché. Cada llamada interna queda envuelta en `Promise.race` con timeout defensivo de 3–5 s.
+- Nuevo indicador visual tipo pill naranja fijo arriba a la derecha: **"⚠ SIN INTERNET · modo offline"**. Aparece cuando el ping real falla o cuando se dispara el evento `offline` del browser.
+
+**Fix v9.95.31:** en Modo Básico, el `pingOnline()` inicial pegaba a `manifest.json` del propio dominio — pero el Service Worker intercepta esa URL y la sirve desde caché aunque no haya internet, por lo que el ping siempre devolvía `true` y el indicador nunca aparecía. Cambiado el target del ping a `SUPA_URL/rest/v1/`, que está explícitamente excluido del SW (igual enfoque que `estaOnline()` en el Modo Avanzado, que ya funcionaba desde v9.95.30).
+
+**Archivos tocados:** `dvba_campo.html`, `dvba_campo_lite.html`, `sw.js` (bump `CACHE_NAME`). Sin cambios de UI fuera del nuevo indicador.
 
 ### v9.95.22–v9.95.29 · 19–20 octubre 2026
 

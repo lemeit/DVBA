@@ -20,9 +20,11 @@ Sistema web de relevamiento, cartografía y gestión de la red vial provincial a
 
 ---
 
-## Estado actual · 20 de octubre de 2026
+## Estado actual · 10 de diciembre de 2026
 
-Versión de pruebas con datos reales y uso todavía limitado. **Portal, partes y administración: v8.87a · Móvil Básico/Avanzado y Service Worker: v9.95.29.** Reportes y planificación conservan v8.86s.
+Versión de pruebas con datos reales y uso todavía limitado. **Portal, partes y administración: v8.87a · Móvil Básico/Avanzado y Service Worker: v9.95.31.** Reportes y planificación conservan v8.86s.
+
+- **Arranque 100 % offline** (v9.95.30–31): el móvil deja de bloquearse 30–60 s cuando hay WiFi/4G sin internet real. La app arranca al toque desde caché, y la validación online de sesión/perfil corre en background con timeouts defensivos. Aparece un indicador visual **"⚠ SIN INTERNET · modo offline"** cuando el chequeo de conectividad real (ping a Supabase con timeout de 2 s) falla. Aplica a Modo Básico y Modo Avanzado.
 
 - **Unidad Ambiental:** captura en toda la provincia y consulta sus propios registros/fotos privados. No requiere admin ni ve la operativa de otras zonas. Usa los dos modos móviles originales; el mapa sigue en el portal de escritorio.
 - **Borrado:** solo admin elimina o archiva. Gerencia y los cinco roles de jefatura solicitan el borrado con justificación de al menos 10 caracteres; el pedido llega a **Administración → Solicitudes**, sin ocultar el registro.
