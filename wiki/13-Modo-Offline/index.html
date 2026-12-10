@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../img/logo_dvba_clean.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -804,6 +804,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#indicador-visual-de-modo-offline-v99530" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicador visual de modo offline (v9.95.30+)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arranque-garantizado-sin-internet-v99530" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arranque garantizado sin internet (v9.95.30+)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gestion-de-pendientes-lite" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1117,6 +1139,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#indicador-visual-de-modo-offline-v99530" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicador visual de modo offline (v9.95.30+)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arranque-garantizado-sin-internet-v99530" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arranque garantizado sin internet (v9.95.30+)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gestion-de-pendientes-lite" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1181,6 +1225,13 @@
 </ul>
 <h3 id="sincronizacion-automatica">Sincronización automática<a class="headerlink" href="#sincronizacion-automatica" title="Permanent link">¶</a></h3>
 <p>Cuando la app detecta que volvió la conexión, procesa la cola en background. Aparece un toast informando cuántas fotos se enviaron.</p>
+<h3 id="indicador-visual-de-modo-offline-v99530">Indicador visual de modo offline (v9.95.30+)<a class="headerlink" href="#indicador-visual-de-modo-offline-v99530" title="Permanent link">¶</a></h3>
+<p>Cuando no hay internet real (aunque el celular diga que está "conectado" al WiFi o 4G), aparece una <strong>pill naranja fija arriba a la derecha</strong> con el texto <strong>"⚠ SIN INTERNET · modo offline"</strong>. El indicador se enciende y apaga solo según el estado de conectividad real, verificado con un ping liviano (HEAD de 2 segundos) a Supabase.</p>
+<p>El indicador también aparece si el browser pierde la señal mientras la app está abierta — útil en campo para saber al toque si los relevamientos van a quedar en la cola local o si se van a sincronizar en vivo.</p>
+<h3 id="arranque-garantizado-sin-internet-v99530">Arranque garantizado sin internet (v9.95.30+)<a class="headerlink" href="#arranque-garantizado-sin-internet-v99530" title="Permanent link">¶</a></h3>
+<p>A partir de v9.95.30, la app <strong>siempre arranca al toque desde caché</strong>, sin importar el estado de la red. Antes, cuando el celular reportaba estar conectado pero no había internet real (señal débil, WiFi captiva, etc.), la app quedaba 30 a 60 segundos esperando a que fallaran los chequeos online antes de mostrar nada.</p>
+<p>La validación online (perfil, sesión, ambiente) corre <strong>en segundo plano</strong> con timeouts defensivos de 3 a 5 segundos. Si el ping real falla o algún paso se cuelga, la app sigue funcionando con los datos locales y se enciende el indicador de modo offline.</p>
+<p>Requisito: haber abierto la app al menos una vez con internet, para que el Service Worker precache los recursos y guarde la sesión.</p>
 <h3 id="gestion-de-pendientes-lite">Gestión de pendientes (lite)<a class="headerlink" href="#gestion-de-pendientes-lite" title="Permanent link">¶</a></h3>
 <p>Botón <strong>📤 Sin enviar</strong> del footer abre una lista con las fotos en cola. Podés reintentar el envío o borrar las que fallen (ej. una foto sin GPS que quedó huérfana).</p>
 <p>💡 Tip · Cache del Service Worker</p>
@@ -1261,10 +1312,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/auth-descarga-docs.js"></script>
       

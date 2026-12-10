@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../img/logo_dvba_clean.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1031,10 +1031,15 @@ Cualquier cambio hecho en <code>README.md</code> se refleja automáticamente ac�
 </ul>
 <p><strong>Hosting:</strong> GitHub Pages — https://lemeit.github.io/DVBA/</p>
 <hr />
-<h2 id="estado-actual-20-de-octubre-de-2026">Estado actual · 20 de octubre de 2026<a class="headerlink" href="#estado-actual-20-de-octubre-de-2026" title="Permanent link">¶</a></h2>
-<p>Versión de pruebas con datos reales y uso todavía limitado. <strong>Portal, partes y administración: v8.87a · Móvil Básico/Avanzado y Service Worker: v9.95.29.</strong> Reportes y planificación conservan v8.86s.</p>
+<h2 id="estado-actual-10-de-diciembre-de-2026">Estado actual · 10 de diciembre de 2026<a class="headerlink" href="#estado-actual-10-de-diciembre-de-2026" title="Permanent link">¶</a></h2>
+<p>Versión de pruebas con datos reales y uso todavía limitado. <strong>Portal, partes y administración: v8.87a · Móvil Básico/Avanzado y Service Worker: v9.95.31.</strong> Reportes y planificación conservan v8.86s.</p>
 <ul>
-<li><strong>Unidad Ambiental:</strong> captura en toda la provincia y consulta sus propios registros/fotos privados. No requiere admin ni ve la operativa de otras zonas. Usa los dos modos móviles originales; el mapa sigue en el portal de escritorio.</li>
+<li>
+<p><strong>Arranque 100 % offline</strong> (v9.95.30–31): el móvil deja de bloquearse 30–60 s cuando hay WiFi/4G sin internet real. La app arranca al toque desde caché, y la validación online de sesión/perfil corre en background con timeouts defensivos. Aparece un indicador visual <strong>"⚠ SIN INTERNET · modo offline"</strong> cuando el chequeo de conectividad real (ping a Supabase con timeout de 2 s) falla. Aplica a Modo Básico y Modo Avanzado.</p>
+</li>
+<li>
+<p><strong>Unidad Ambiental:</strong> captura en toda la provincia y consulta sus propios registros/fotos privados. No requiere admin ni ve la operativa de otras zonas. Usa los dos modos móviles originales; el mapa sigue en el portal de escritorio.</p>
+</li>
 <li><strong>Borrado:</strong> solo admin elimina o archiva. Gerencia y los cinco roles de jefatura solicitan el borrado con justificación de al menos 10 caracteres; el pedido llega a <strong>Administración → Solicitudes</strong>, sin ocultar el registro.</li>
 <li><strong>Seguridad de fotos:</strong> subida anónima bloqueada en Supabase; Gerencia no sube, reemplaza ni borra fotos. El bucket zonal limita formatos y tamaño; el de Ambiente es privado.</li>
 <li><strong>Sesión y caché:</strong> SDK local en el portal, renovación coordinada que conserva la sesión ante fallos temporales, carga de fotos privadas y descarga de cartografía provincial sin corte a los tres segundos. La captura móvil conserva el arranque desde caché.</li>
@@ -1768,10 +1773,10 @@ Cualquier cambio hecho en <code>README.md</code> se refleja automáticamente ac�
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/auth-descarga-docs.js"></script>
       

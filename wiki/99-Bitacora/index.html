@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../img/logo_dvba_clean.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1798,6 +1798,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#v99530-v99531-910-diciembre-2026-arranque-100-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v9.95.30 – v9.95.31 · 9–10 diciembre 2026 · Arranque 100 % offline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#v99522v99529-1920-octubre-2026" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2817,6 +2828,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#v99530-v99531-910-diciembre-2026-arranque-100-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v9.95.30 – v9.95.31 · 9–10 diciembre 2026 · Arranque 100 % offline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#v99522v99529-1920-octubre-2026" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2957,8 +2979,8 @@
 <p>═══════ HEADER ═══════</p>
 <h1 id="bitacora-del-proyecto-sistema-de-relevamiento-y-gestion-vial">📋 Bitácora del Proyecto · Sistema de Relevamiento y Gestión Vial<a class="headerlink" href="#bitacora-del-proyecto-sistema-de-relevamiento-y-gestion-vial" title="Permanent link">¶</a></h1>
 <p>DVBA · Departamento Zona VI Saladillo</p>
-<p>Última actualización: 20 de octubre de 2026</p>
-<p>Versión bitácora: v5.13 — móvil v9.95.29 · portal/partes/admin v8.87a · reportes/planificación v8.86s</p>
+<p>Última actualización: 10 de diciembre de 2026</p>
+<p>Versión bitácora: v5.14 — móvil v9.95.31 · portal/partes/admin v8.87a · reportes/planificación v8.86s</p>
 <p>Responsable: Ing. Luciano Lamaita</p>
 <p>Repositorio: <a href="https://github.com/lemeit/DVBA">github.com/lemeit/DVBA</a></p>
 <p>Estado general: 🟢 En desarrollo activo</p>
@@ -4085,7 +4107,7 @@ Pendiente: Fase 3 SQL 9 RLS zonal, Fase 4 Panel Admin usuarios, Fase 5 PDF ofici
 <tbody>
 <tr>
 <td><strong>📱 App Campo (PWA unificada)</strong></td>
-<td>v9.95.29</td>
+<td>v9.95.31</td>
 <td><code>app.html</code> (router) + <code>dvba_campo_lite.html</code> (Modo Básico) + <code>dvba_campo.html</code> (Modo Avanzado) + <code>sw.js</code></td>
 <td>Manual: <code>APP_VER</code> en HTMLs + <code>CACHE_NAME</code> en <code>sw.js</code></td>
 </tr>
@@ -5379,6 +5401,17 @@ Edición: arrastrar pin recalcula ruta/prog al vuelo.</p>
 </li>
 </ul>
 <h2 id="changelog-service-worker">🔧 Changelog · Service Worker<a class="headerlink" href="#changelog-service-worker" title="Permanent link">¶</a></h2>
+<h3 id="v99530-v99531-910-diciembre-2026-arranque-100-offline">v9.95.30 – v9.95.31 · 9–10 diciembre 2026 · Arranque 100 % offline<a class="headerlink" href="#v99530-v99531-910-diciembre-2026-arranque-100-offline" title="Permanent link">¶</a></h3>
+<p><strong>Problema reportado por el usuario:</strong> la app móvil "sigue fallando si no tengo internet, es como que la primera vez tiene que estar conectada". En la práctica, al abrir la PWA sin internet real (WiFi o 4G conectado pero sin paquetes), la pantalla quedaba en blanco esperando 30–60 s hasta que el navegador tiraba el timeout TCP.</p>
+<p><strong>Causa raíz:</strong> el arranque llamaba a <code>DVBA_CAMPO_AMBIENTE.preparar()</code>, <code>_supa.auth.setSession()</code>, <code>_supa.auth.getUser()</code> y <code>DVBA_PERFIL.cargar()</code> con <code>await</code> encadenados dentro de un <code>if (navigator.onLine){ ... }</code>. La bandera <code>navigator.onLine</code> solo mira si la interfaz de red está activa — devuelve <code>true</code> incluso cuando no hay internet real — así que la app entraba al bloque y los awaits colgaban la UI hasta el timeout de TCP.</p>
+<p><strong>Fix v9.95.30:</strong></p>
+<ul>
+<li>Reemplazado <code>navigator.onLine</code> por <code>pingOnline()</code> / <code>estaOnline()</code>: HEAD de 2 s con <code>AbortController</code> y timeout duro. Si no hay respuesta en 2 s, es offline.</li>
+<li>La validación online de sesión/perfil/ambiente ahora corre en IIFE sin <code>await</code> desde el flujo principal → la app arranca ya desde caché. Cada llamada interna queda envuelta en <code>Promise.race</code> con timeout defensivo de 3–5 s.</li>
+<li>Nuevo indicador visual tipo pill naranja fijo arriba a la derecha: <strong>"⚠ SIN INTERNET · modo offline"</strong>. Aparece cuando el ping real falla o cuando se dispara el evento <code>offline</code> del browser.</li>
+</ul>
+<p><strong>Fix v9.95.31:</strong> en Modo Básico, el <code>pingOnline()</code> inicial pegaba a <code>manifest.json</code> del propio dominio — pero el Service Worker intercepta esa URL y la sirve desde caché aunque no haya internet, por lo que el ping siempre devolvía <code>true</code> y el indicador nunca aparecía. Cambiado el target del ping a <code>SUPA_URL/rest/v1/</code>, que está explícitamente excluido del SW (igual enfoque que <code>estaOnline()</code> en el Modo Avanzado, que ya funcionaba desde v9.95.30).</p>
+<p><strong>Archivos tocados:</strong> <code>dvba_campo.html</code>, <code>dvba_campo_lite.html</code>, <code>sw.js</code> (bump <code>CACHE_NAME</code>). Sin cambios de UI fuera del nuevo indicador.</p>
 <h3 id="v99522v99529-1920-octubre-2026">v9.95.22–v9.95.29 · 19–20 octubre 2026<a class="headerlink" href="#v99522v99529-1920-octubre-2026" title="Permanent link">¶</a></h3>
 <p>Clave publicable, integración de captura privada sin cambiar la UI móvil, recursos administrativos y visor privado en caché, portal actualizado desde red con respaldo local y cartografía provincial sin el corte corto de descarga. Se conserva la cola local y la actualización mediante aviso; no borrar datos para forzar una actualización.</p>
 <h3 id="v915-v915a-v915b-24-junio-2026">v9.15 / v9.15a / v9.15b · 24 junio 2026<a class="headerlink" href="#v915-v915a-v915b-24-junio-2026" title="Permanent link">¶</a></h3>
@@ -5514,10 +5547,10 @@ Edición: arrastrar pin recalcula ruta/prog al vuelo.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/auth-descarga-docs.js"></script>
       
